@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Plants">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Plant encyclopedia app</title>
-<meta name="claude:search" content="Working prototype of a plant encyclopedia app for people who work with plants. Browse illustrated house, garden, edible, desert and water plants by hardiness zone, soil, light, water, use, pet safety, bloom season, region or family, or filter by where plants are native; open a care sheet, save plants with notes, and read the plan for growing it to every known species. Deep green header with a zone chart and colourful plant cards.">
+<meta name="claude:search" content="Plant encyclopedia app for people who work with plants. Search 383,492 accepted species names by scientific name, family or older name, and browse 223 illustrated care sheets by hardiness zone, soil, light, water, use, safety, season, region or family. Save plants with notes and read the plan. Deep green header with a zone chart and colourful plant cards.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a13);--ink:light-dark(#12291d,#e9f2e6);--mute:light-dark(#4d6156,#a5b8aa);--line:light-dark(#d3ddd5,#2c4236);--soft:light-dark(#eef4e6,#16281e);--deep:#0f3b28;--leaf:#c8e35f;--pink:light-dark(#c2185f,#ff7fb0)}
@@ -24,7 +24,7 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor
 header{background:var(--deep);color:#f2f8e8}
 .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:18px 10px}
 h1{font-size:clamp(26px,4vw,38px)}
-nav{display:flex;gap:4px}nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:99px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:4px}nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:99px;font-weight:600}
 nav a[aria-current]{background:var(--leaf);color:#12291d}
 .zh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;padding-block:8px 10px}
 #zones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;align-items:end}
@@ -35,7 +35,7 @@ nav a[aria-current]{background:var(--leaf);color:#12291d}
 #zones.on button:not([aria-pressed=true]) :is(i,span){filter:saturate(.35) brightness(.6)}
 </style>
 <header><div class="w">
-<div class="top"><h1>Plant encyclopedia</h1><nav aria-label="Views"><a href="#browse">Browse</a><a href="#my-plants">My plants</a><a href="#plan">The plan</a></nav></div>
+<div class="top"><h1>Plant encyclopedia</h1><nav aria-label="Views"><a href="#browse">Care sheets</a><a href="#all-names">All names</a><a href="#my-plants">My plants</a><a href="#plan">Plan</a></nav></div>
 <div id="zhead"><div class="zh"><b id="zt">Pick your hardiness zone</b><span id="zs">Bars show how many plants here live outdoors year-round in each zone</span></div>
 <div id="zones"></div></div>
 </div></header>
@@ -62,7 +62,16 @@ input[type=search],select,textarea{width:100%;min-height:44px;font-size:16px;pad
 .none{padding:50px 0;max-width:60ch}.none h2{margin-bottom:8px}.none .btn{margin-top:14px}
 .foot{padding-block:36px;color:var(--mute);font-size:14px;max-width:80ch}
 @media(max-width:820px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
-@media(max-width:480px){.cards{grid-template-columns:1fr 1fr;gap:18px 12px}#zones span{font-size:13px}#zones button{height:118px}nav a{padding:10px 11px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr;gap:18px 12px}#zones span{font-size:13px}#zones button{height:118px}nav{gap:0}nav a{padding:10px 9px;font-size:15px}.nh>span:has(select){display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.nh select{width:100%;margin:3px 0 0}}
+</style>
+<style>
+.nt{padding-top:28px}.nt h2{font-size:clamp(26px,4vw,38px)}.nt p{max-width:64ch;margin:8px 0 18px;color:var(--mute)}.nt label{font-weight:600;font-size:14px}
+.nl{list-style:none;margin:0;padding:0}.nl.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));column-gap:28px}
+.nl li{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.nl .go2{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:none;padding:9px 0;min-height:52px}
+.nl .go2 b{font-weight:600}.nl .go2:hover b{text-decoration:underline}.nl small{font-size:14px;color:var(--mute);display:block}.nl .go2>small{flex:none}
+.nh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;margin:26px 0 6px}.nh h3{font-size:23px}.nh label{font-size:14px;font-weight:600}
+.nh select{width:auto;margin-left:6px}.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.sb{flex:none;padding:7px 13px}
 </style>
 <main id="browse-v">
 <div class="w filters">
@@ -71,6 +80,7 @@ input[type=search],select,textarea{width:100%;min-height:44px;font-size:16px;pad
 </div>
 <div class="w row"><label><input type="checkbox" id="safe">Hide plants known to be toxic to pets</label><div><span id="count" role="status"></span> <button class="btn" id="clear">Clear filters</button></div></div>
 <div class="lens"><div class="w"><b>Organize by</b><span id="lenses" style="display:flex;gap:2px"></span></div></div>
+<div class="w"><button class="btn go" id="tonames" style="margin-top:18px" hidden></button></div>
 <div class="w" id="out"></div>
 <div class="w"><p class="foot">Starter entries, drafted from general horticultural knowledge and not yet checked by an expert. Verify toxicity and local invasive status before relying on them. Drawings show growth form and are not for identification.</p></div>
 </main>
@@ -79,7 +89,13 @@ input[type=search],select,textarea{width:100%;min-height:44px;font-size:16px;pad
 .mine{display:grid;gap:18px;padding-block:28px}.mine article{display:grid;grid-template-columns:130px 1fr 1.2fr;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px}
 .mine img{width:100%;height:auto;border-radius:10px;display:block}.mine h3{font-size:22px}.mine label{font-weight:600;font-size:14px}
 @media(max-width:640px){.mine article{grid-template-columns:90px 1fr}.mine article>label{grid-column:1/-1}}
+.mine .no{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important}
 </style>
+<main id="names-v" hidden><div class="w">
+<div class="nt"><h2>Every accepted plant species</h2><p>383,492 species in 740 families, from mosses to redwoods. These are names only: no care or safety details unless you see a care sheet button.</p>
+<label for="nq">Search by scientific name, family or older name</label><input type="search" id="nq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try monstera del, orchid or Sansevieria"></div>
+<div id="nout" aria-live="polite"></div>
+<p class="foot">Names: World Flora Online Plant List, December 2026, public domain (CC0). Garden varieties such as ‘Limelight’ aren’t included, and about 122,000 names still under review by botanists are left out.</p></div></main>
 <main id="mine-v" hidden><div class="w"><div class="mine" id="mine"></div><p class="foot" style="padding-top:0">In this prototype, saved plants and notes stay in this browser only.</p></div></main>
 
 <style>
@@ -91,19 +107,19 @@ input[type=search],select,textarea{width:100%;min-height:44px;font-size:16px;pad
 .plan a{color:inherit}
 </style>
 <main id="plan-v" class="plan" hidden>
-<section class="lead"><div class="w"><h2>Name every plant first, then earn the care sheets</h2><p>Names for nearly every known plant already exist as free data. Trustworthy care advice exists for only a small share. So the app should list everything, and show plainly how complete each entry is.</p></div></section>
+<section class="lead"><div class="w"><h2>Every plant is named; now earn the care sheets</h2><p>The names are now in: every accepted species on the World Flora Online list. Trustworthy care advice exists for only a small share of them, so the app shows plainly how complete each entry is.</p></div></section>
 <section><div class="w"><h2>How far existing data gets us</h2>
 <div id="bars"></div>
-<p style="margin-top:18px;color:var(--mute)">Sources: <a href="https://link.springer.com/content/pdf/10.1038/s41597-021-00997-6.pdf">World Checklist of Vascular Plants, 2021</a>; <a href="https://apis.io/providers/perenual/">Perenual listing</a>; <a href="https://webarchive.library.unt.edu/web/20170125222834/https:/plants.usda.gov/plants_tutorial.pdf">USDA PLANTS tutorial</a>. Garden cultivars, such as named hostas and roses, would come on top.</p></div></section>
+<p style="margin-top:18px;color:var(--mute)">Sources: <a href="https://wfoplantlist.org">World Flora Online Plant List, December 2026</a>; <a href="https://apis.io/providers/perenual/">Perenual listing</a>; <a href="https://webarchive.library.unt.edu/web/20170125222834/https:/plants.usda.gov/plants_tutorial.pdf">USDA PLANTS tutorial</a>. Garden cultivars, such as named hostas and roses, would come on top.</p></div></section>
 <section class="alt"><div class="w"><h2>Ways to organize it</h2><p>A plant belongs in many groups at once, so these are lenses over one library, not separate folders.</p><div class="two" id="cats"></div></div></section>
 <section><div class="w"><h2>Three levels of entry</h2><div class="two">
-<div><h3>Named</h3><p>Accepted name, synonyms, family and native range. Imported in bulk. Findable, with no care advice shown.</p></div>
+<div><h3>Named</h3><p>Accepted name, older names and family. Done for every species on the list. Findable, with no care advice shown.</p></div>
 <div><h3>Drafted</h3><p>Zone, light, water, soil and safety filled in from cited sources, marked as unchecked. The starter plants here are drafts, without citations yet.</p></div>
 <div><h3>Checked</h3><p>A grower or horticulturist has signed off each field, with their name, the date and photos.</p></div></div></div></section>
 <section class="alt"><div class="w"><h2>Build order</h2><div class="two">
 <div><h3>First: the plants you handle</h3><p>Take 300 to 500 plants from your own work to the checked level. That makes the app useful daily and tests the categories.</p></div>
 <div><h3>Next: the working tools</h3><p>Client sites, plant lists that match a site, care schedules, photo logs and printable labels.</p></div>
-<div><h3>Then: the full index</h3><p>Import the global name list, then draft care sheets by demand, starting with what people search for and can't find.</p></div></div></div></section>
+<div><h3>Then: fill in the index</h3><p>The global name list is in. Draft care sheets by demand, starting with what you look up and can’t find.</p></div></div></div></section>
 </main>
 
 <style>
@@ -291,7 +307,7 @@ Purple coneflower|Echinacea purpurea|Asteraceae|bed|3|8|2,3|2|loam,clay,sandy|6|
 Purple pitcher plant|Sarracenia purpurea|Sarraceniaceae|water|3|8|3|4|wet,acidic|4|5.5|6–18 in|0|Eastern North America|spring|native to North America,statement|Division|Tap water minerals|Grow in peat and sand. Buy nursery-propagated plants only.|pitcher|#8f9c4a|#a32a45
 Pōhutukawa|Metrosideros excelsa|Myrtaceae|tree|10|11|3|2|sandy,loam,gritty|5.5|7.5|30–60 ft|0|New Zealand|summer|statement,pollinators|Cutting or seed|Myrtle rust; frost|Clings to sea cliffs and flowers at Christmas in New Zealand.|tree|#5f8a5f|#d3202f
 Quaking aspen|Populus tremuloides|Salicaceae|tree|1|6|3|3|loam,sandy,gritty|5.5|8|20–50 ft|0|North America|spring|native to North America,wildlife,erosion control|Root suckers|Cankers; heat|A grove can be a single plant sharing one root system.|tree|#f0b92e|#f0b92e
-Quinoa|Chenopodium quinoa|Amaranthaceae|edible|2|10|3|1|sandy,loam|6|8.5|3–6 ft|0|South America|summer|food,annual,drought|Seed|Fails to set seed in heat|Rinse seeds well to remove the bitter coating.|spike|#6fa65a|#d9577a
+Quinoa|Chenopodium quinoa|Chenopodiaceae|edible|2|10|3|1|sandy,loam|6|8.5|3–6 ft|0|South America|summer|food,annual,drought|Seed|Fails to set seed in heat|Rinse seeds well to remove the bitter coating.|spike|#6fa65a|#d9577a
 Rattlesnake plant|Goeppertia insignis|Marantaceae|house|10|12|1,2|3|humus|6|6.5|1–2 ft|0|South America|rarely indoors|pet-friendly pick,low light|Division|Crisp edges, spider mites|Use rainwater or filtered water if leaf edges brown.|sword|#6fae5c|#fff
 Red flowering gum|Corymbia ficifolia|Myrtaceae|tree|9|11|3|1|sandy,gritty,loam|5.5|7|20–40 ft|1|Australia|summer|drought,pollinators,statement|Seed|Wet feet, frost|Buy seedlings small; gums resent root disturbance.|tree|#4f8a5a|#ff4a3c
 Red-hot poker|Kniphofia uvaria|Asphodelaceae|bed|5|9|3|2|sandy,loam|6|7|3–4 ft|0|Southern Africa|summer|pollinators,drought,deer resistant|Division|Crown rot in wet winters|Hummingbirds and sunbirds feed at the flowers.|spike|#6fa060|#ff6a1f
@@ -428,7 +444,8 @@ opt('fs','Anything',Object.entries(SET));opt('fl','Any light',Object.entries(LI)
 opt('fr','Anywhere',uniq(P.map(p=>p.reg)).map(x=>[x,x]));
 const inZ=(p,z)=>z>=p.z0&&z<=p.z1;
 const zc=Array.from({length:13},(_,i)=>P.filter(p=>!annual(p)&&inZ(p,i+1)).length),mx=Math.max(...zc);
-const all=new Set();
+const all=new Set(),esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const ALIAS={'Papaver radicatum':'Oreomecon radicata','Pisum sativum':'Lathyrus oleraceus','Dracaena marginata':'Dracaena reflexa var. angustifolia','Curio rowleyanus':'Kleinia rowleyana','Peperomia argyreia':'Peperomia argyraea'};
 function draw(){
  $('zones').className=S.z?'on':'';
  $('zones').innerHTML=zc.map((n,i)=>`<button style="--c:${ZC[i]}" data-z="${i+1}" aria-pressed="${S.z==i+1}" aria-label="Zone ${i+1}, ${n} plants"><small>${n}</small><i style="height:${n/mx*46}%"></i><span>${i+1}</span></button>`).join('');
@@ -437,15 +454,15 @@ function draw(){
  for(const k of['q','fs','fl','fo','fw','fr'])if($(k).value!=S[k])$(k).value=S[k];$('safe').checked=S.safe;
  const q=S.q.trim().toLowerCase().split(/\s+/);
  const r=P.filter(p=>(!S.z||S.fs=='house'||annual(p)||inZ(p,S.z))&&(!S.fs||p.set.includes(S.fs))&&(!S.fl||p.light.includes(S.fl))&&(!S.fo||p.soil.includes(S.fo))&&(!S.fw||p.water==S.fw)&&(!S.fr||p.reg==S.fr)&&(!S.safe||!p.tox)&&q.every(w=>[p.name,p.bot,p.fam,p.use,p.bad,p.reg,p.note].join(' ').toLowerCase().includes(w)));
- $('count').textContent=`${r.length} of ${P.length} plants`;
+ $('count').textContent=`${r.length} of ${P.length} plants`;const T=$('tonames'),qq=S.q.trim();T.hidden=qq.length<3;T.textContent=`Search all 383,492 species names for “${qq}”`;
  $('lenses').innerHTML=Object.keys(LENS).map(k=>`<button data-l="${k}" aria-pressed="${k==S.lens}">${LENS[k][0]}</button>`).join('');
- $('out').innerHTML=r.length?LENS[S.lens][1]().map(([t,d,f])=>{const a=r.filter(f);return a.length?`<section class="grp"><div><h2>${t}</h2><p>${d?d+'. ':''}${a.length} plant${a.length>1?'s':''}</p></div><div class="cards">${(all.has(t)||a.length<=15?a:a.slice(0,12)).map(card).join('')}</div>${all.has(t)||a.length<=15?'':`<button class="btn more" data-all="${t}">Show all ${a.length}</button>`}</section>`:''}).join(''):`<div class="none"><h2>No match in the starter set</h2><p>Loosen one filter. Light or water is usually the easiest to change on site.</p><button class="btn go" data-clear>Clear filters</button></div>`;
+ $('out').innerHTML=r.length?LENS[S.lens][1]().map(([t,d,f])=>{const a=r.filter(f);return a.length?`<section class="grp"><div><h2>${t}</h2><p>${d?d+'. ':''}${a.length} plant${a.length>1?'s':''}</p></div><div class="cards">${(all.has(t)||a.length<=15?a:a.slice(0,12)).map(card).join('')}</div>${all.has(t)||a.length<=15?'':`<button class="btn more" data-all="${t}">Show all ${a.length}</button>`}</section>`:''}).join(''):`<div class="none"><h2>No care sheet matches</h2><p>Loosen a filter, or look the plant up under All names.</p><button class="btn go" data-clear>Clear filters</button></div>`;
  save();
 }
 const seg=(n,on,col)=>`<div class="seg">${Array.from({length:n},(_,i)=>`<i class="${on(i+1)?'on':''}" ${col?`style="--c:${col(i)}"`:''}></i>`).join('')}</div>`;
 let last;
 function open(p){last=p;
- $('dlg').innerHTML=`<div class="d">${art(p)}<div class="db"><h2 id="dn">${p.name}</h2><em>${p.bot}</em> <span>· ${p.fam}</span><p style="margin-top:12px">${p.note}</p>
+ $('dlg').innerHTML=`<div class="d">${art(p)}<div class="db"><h2 id="dn">${p.name}</h2><em>${p.bot}</em> <span>· ${p.fam}</span>${ALIAS[p.bot]?`<p style="margin-top:6px;font-size:15px">Botanists now call this <em>${ALIAS[p.bot]}</em>. Shops still use the older name.</p>`:''}<p style="margin-top:12px">${p.note}</p>
  <div class="m"><b>${annual(p)?'Zones, as an annual':'Outdoor zones'} <span>${p.z0}–${p.z1}</span></b>${seg(13,i=>inZ(p,i),i=>ZC[i])}</div>
  <div class="m"><b>Light <span>${p.light.map(l=>LI[l]).join('; ')}</span></b>${seg(3,i=>p.light.includes(''+i),()=>'#f0b51f')}</div>
  <div class="m"><b>Water <span>${WA[p.water]}</span></b>${seg(4,i=>i<=p.water,()=>'#3f94cf')}</div>
@@ -456,21 +473,76 @@ function open(p){last=p;
  $('cl').onclick=()=>$('dlg').close();
  $('sv').onclick=()=>{if(p.bot in mine)delete mine[p.bot];else mine[p.bot]='';save();drawMine();$('sv').textContent=p.bot in mine?'Remove from my plants':'Add to my plants'};
 }
-function drawMine(){const a=P.filter(p=>p.bot in mine);
- $('mine').innerHTML=a.length?`<h2>${a.length} plant${a.length>1?'s':''} saved</h2>`+a.map(p=>`<article>${art(p)}<div><h3>${p.name}</h3><p>${WA[p.water]}. ${p.light.map(l=>LI[l]).join('; ')}.</p><p style="color:var(--mute)">Watch for: ${p.bad}</p><button class="btn" style="margin-top:8px" data-p="${p.i}">Open care sheet</button></div><label>Location and notes<textarea rows="3" id="n${p.i}" data-n="${p.i}" placeholder="Client, room or bed, date planted, last repotted…"></textarea></label></article>`).join(''):`<div class="none"><h2>No plants saved yet</h2><p>Open any plant and add it here to keep its location, client and care notes together.</p><a class="btn go" style="display:inline-block;text-decoration:none" href="#browse">Browse plants</a></div>`;
- a.forEach(p=>$('n'+p.i).value=mine[p.bot]);
+function drawMine(){const a=P.filter(p=>p.bot in mine),o=Object.keys(mine).filter(k=>!P.some(p=>p.bot==k)).sort(),n=a.length+o.length;
+ const note=k=>`<label>Location and notes<textarea rows="3" data-n="${esc(k)}" placeholder="Client, room or bed, date planted, last repotted…"></textarea></label>`;
+ $('mine').innerHTML=n?`<h2>${n} plant${n>1?'s':''} saved</h2>`+a.map(p=>`<article>${art(p)}<div><h3>${p.name}</h3><p>${WA[p.water]}. ${p.light.map(l=>LI[l]).join('; ')}.</p><p style="color:var(--mute)">Watch for: ${p.bad}</p><button class="btn" style="margin-top:8px" data-p="${p.i}">Open care sheet</button></div>${note(p.bot)}</article>`).join('')+o.map(k=>`<article class="no"><div><h3><em>${esc(k)}</em></h3><p style="color:var(--mute)">Name only. No care or safety details yet.</p><button class="btn" style="margin-top:8px" data-rm="${esc(k)}">Remove</button></div>${note(k)}</article>`).join(''):`<div class="none"><h2>No plants saved yet</h2><p>Open any plant and add it here to keep its location, client and care notes together.</p><a class="btn go" style="display:inline-block;text-decoration:none" href="#browse">Browse plants</a></div>`;
+ document.querySelectorAll('#mine [data-n]').forEach(t=>t.value=mine[t.dataset.n]);
 }
 function clear(){Object.assign(S,{z:0,q:'',fs:'',fl:'',fo:'',fw:'',fr:'',safe:false});draw()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-z],[data-l],[data-clear],[data-all]');if(e.target==$('dlg'))$('dlg').close();if(!t)return;const d=t.dataset;
  if(d.all){all.add(d.all);const y=scrollY;draw();scrollTo(0,y)}else if(d.p)open(P[d.p]);else if(d.z){S.z=S.z==d.z?0:+d.z;draw();document.querySelector(`[data-z="${d.z}"]`).focus()}else if(d.l){const x=t.closest('.w').scrollLeft;S.lens=d.l;draw();document.querySelector('.lens .w').scrollLeft=x;document.querySelector(`[data-l="${d.l}"]`).focus({preventScroll:true})}else clear()});
-$('clear').onclick=clear;
+$('clear').onclick=clear;$('tonames').onclick=()=>{nv={q:S.q.trim(),fam:'',gen:'',n:100};$('nq').value=nv.q;location.hash='all-names'};
 for(const k of['q','fs','fl','fo','fw','fr'])$(k).addEventListener('input',e=>{S[k]=e.target.value;draw()});
 $('safe').onchange=e=>{S.safe=e.target.checked;draw()};
-$('mine').addEventListener('input',e=>{if(e.target.dataset.n){mine[P[e.target.dataset.n].bot]=e.target.value;save()}});
-const V={browse:'browse-v','my-plants':'mine-v',plan:'plan-v'};
-function route(){const h=V[location.hash.slice(1)]?location.hash.slice(1):'browse';for(const k in V)$(V[k]).hidden=k!=h;$('zhead').hidden=h!='browse';document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+$('mine').addEventListener('input',e=>{if(e.target.dataset.n){mine[e.target.dataset.n]=e.target.value;save()}});
+// ---- all names ----
+const FC=Object.fromEntries(`Acanthaceae=acanthus|Aizoaceae=ice plant|Amaranthaceae=amaranth|Amaryllidaceae=amaryllis and onion|Anacardiaceae=cashew and sumac|Annonaceae=custard apple|Apiaceae=carrot and parsley|Apocynaceae=dogbane and milkweed|Aquifoliaceae=holly|Araceae=arum, philodendron|Araliaceae=ivy|Araucariaceae=monkey puzzle|Arecaceae=palm|Asparagaceae=asparagus, agave, hosta|Asphodelaceae=aloe and daylily|Aspleniaceae=spleenwort fern|Asteraceae=daisy and sunflower|Balsaminaceae=impatiens|Begoniaceae=begonia|Berberidaceae=barberry|Betulaceae=birch|Bignoniaceae=trumpet vine|Boraginaceae=borage, forget-me-not|Brassicaceae=cabbage and mustard|Bromeliaceae=bromeliad, air plant, pineapple|Buxaceae=boxwood|Cactaceae=cactus|Campanulaceae=bellflower|Cannabaceae=hemp and hops|Caprifoliaceae=honeysuckle|Caricaceae=papaya|Caryophyllaceae=carnation|Celastraceae=bittersweet|Chenopodiaceae=beet and spinach|Commelinaceae=spiderwort, tradescantia|Convolvulaceae=morning glory, sweet potato|Cornaceae=dogwood|Crassulaceae=stonecrop, jade, succulent|Cucurbitaceae=squash, melon, cucumber|Cupressaceae=cypress, juniper, redwood|Cyatheaceae=tree fern|Cycadaceae=cycad, sago palm|Cyperaceae=sedge|Dioscoreaceae=yam|Droseraceae=sundew, venus flytrap|Dryopteridaceae=wood fern|Ericaceae=heath, blueberry, rhododendron|Euphorbiaceae=spurge, poinsettia|Fabaceae=pea and bean, legume|Fagaceae=oak and beech|Gentianaceae=gentian|Geraniaceae=geranium|Gesneriaceae=African violet|Ginkgoaceae=ginkgo|Hamamelidaceae=witch hazel|Hydrangeaceae=hydrangea|Iridaceae=iris|Juglandaceae=walnut|Juncaceae=rush|Lamiaceae=mint, sage, lavender|Lauraceae=laurel, avocado|Lentibulariaceae=bladderwort|Liliaceae=lily, tulip|Lythraceae=loosestrife, pomegranate|Magnoliaceae=magnolia|Malvaceae=mallow, hibiscus, cotton|Marantaceae=prayer plant, calathea|Melanthiaceae=trillium|Moraceae=fig and mulberry|Musaceae=banana|Myrtaceae=myrtle, eucalyptus|Nelumbonaceae=lotus|Nepenthaceae=tropical pitcher plant|Nyctaginaceae=four o’clock, bougainvillea|Nymphaeaceae=waterlily|Oleaceae=olive, lilac, jasmine|Onagraceae=evening primrose, fuchsia|Orchidaceae=orchid|Oxalidaceae=wood sorrel|Paeoniaceae=peony|Papaveraceae=poppy|Passifloraceae=passionflower|Pinaceae=pine, spruce, fir|Piperaceae=pepper vine, peperomia|Plantaginaceae=plantain, foxglove, snapdragon|Platanaceae=sycamore, plane tree|Poaceae=grass, bamboo, grain|Polemoniaceae=phlox|Polygonaceae=buckwheat|Polypodiaceae=polypody fern|Portulacaceae=purslane|Primulaceae=primrose|Proteaceae=protea|Pteridaceae=maidenhair fern|Ranunculaceae=buttercup, clematis|Rhamnaceae=buckthorn|Rosaceae=rose, apple, cherry|Rubiaceae=coffee, gardenia|Rutaceae=citrus|Salicaceae=willow and poplar|Sapindaceae=maple, soapberry|Sarraceniaceae=American pitcher plant|Saxifragaceae=saxifrage, coral bells|Solanaceae=nightshade, tomato, potato|Sphagnaceae=peat moss, sphagnum|Strelitziaceae=bird of paradise|Taxaceae=yew|Theaceae=tea, camellia|Typhaceae=cattail|Ulmaceae=elm|Urticaceae=nettle|Verbenaceae=verbena, lantana|Violaceae=violet, pansy|Vitaceae=grape|Zamiaceae=zamia cycad|Zingiberaceae=ginger, turmeric`.split('|').map(x=>x.split('=')));
+const GR=['Flowering plants','Ferns','Mosses','Liverworts','Clubmosses','Conifers and relatives','Cycads','Hornworts','Ginkgo'];
+const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),fmt=n=>n.toLocaleString('en-US');
+let nv={q:'',fam:'',gen:'',n:100},DB,FM,loading,nerr,fsort='big',fgr='';const OLD={};
+const disp=(g,e)=>e[0]=='×'?`${g} × ${e.slice(1)}`:`${g} ${e}`;
+const CARE={};P.forEach(p=>{CARE[p.bot]=p;if(ALIAS[p.bot])CARE[ALIAS[p.bot]]=p});
+async function load(){if(DB||loading)return;loading=1;nerr=0;drawNames();
+ try{const r=await fetch('data/names-2026-12.json');if(!r.ok)throw 0;const rd=r.body.getReader(),b=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);n+=value.length;const m=$('nmb');if(m)m.textContent=(n/1e6).toFixed(1)+' MB'}
+  const a=JSON.parse(await new Blob(b).text());FM=new Map();
+  DB=a.map(([g,f,k,e])=>{const c=e.split(' ').length;let F=FM.get(f);if(!F)FM.set(f,F={f,k,sp:0,gs:[]});const o={g,f,e:' '+e,l:fold(' '+e),x:fold(g).replace('×',''),c};F.sp+=c;F.gs.push(o);return o});
+ }catch{nerr=1}loading=0;drawNames()}
+async function older(c){if(OLD[c])return;OLD[c]='wait';try{const r=await fetch(`data/older-${c}-2026-12.json`);if(!r.ok)throw 0;OLD[c]=await r.json()}catch{OLD[c]='fail'}drawNames()}
+const plu=(n,w,m)=>`${fmt(n)} ${n==1?w:m}`,head=(t,x='')=>`<div class="nh"><h3>${t}</h3>${x}</div>`,ul=(a,c='')=>`<ul class="nl ${c}">${a.join('')}</ul>`;
+const famLi=F=>`<li><button class="go2" data-fam="${F.f}"><span><b>${F.f}</b><small>${FC[F.f]?cap(FC[F.f]):GR[F.k]}</small></span><small>${plu(F.sp,'species','species')}</small></button></li>`;
+const genLi=(o,f)=>`<li><button class="go2" data-gen="${esc(o.g)}" data-fam="${o.f}"><span><b><em>${esc(o.g)}</em></b>${f?`<small>${o.f}</small>`:''}</span><small>${plu(o.c,'species','species')}</small></button></li>`;
+const spLi=(nm,sub)=>{const p=CARE[nm];return `<li><span><em>${esc(nm)}</em><small>${p?esc(p.name)+' · ':''}${sub}</small></span>${p?`<button class="btn go sb" data-p="${p.i}">Care sheet</button>`:`<button class="btn sb" data-sv="${esc(nm)}" aria-pressed="${nm in mine}">${nm in mine?'Saved':'Save'}</button>`}</li>`};
+const more=n=>n>nv.n?`<button class="btn more" data-more>Show more (${fmt(n-nv.n)} left)</button>`:'';
+function drawNames(){const O=$('nout');
+ if(nerr)return O.innerHTML='<div class="none"><h2>The name list didn’t load</h2><p>Check your connection and try again. After one full load on the phone version, it also works offline.</p><button class="btn go" data-retry>Try again</button></div>';
+ if(!DB)return O.innerHTML='<div class="none"><h2>Loading the name list</h2><p>One download the first time. Received so far: <b id="nmb">0 MB</b></p></div>';
+ const q=fold(nv.q).replace(/×|\sx(?=\s)/g,' ').replace(/\s+/g,' ').trim();
+ if(q.length>1)return O.innerHTML=find(q);
+ if(nv.gen){const os=DB.filter(o=>o.g==nv.gen&&o.f==nv.fam),sp=os.flatMap(o=>o.e.trim().split(' ').map(e=>disp(o.g,e)));sp.sort((a,b)=>(b in CARE)-(a in CARE));
+  const rel=P.filter(p=>p.bot.split(' ')[0]==nv.gen).length;
+  return O.innerHTML=`<div class="bk"><button class="btn" data-home>All families</button><button class="btn" data-fam="${nv.fam}">${nv.fam}</button></div>`+head(`<em>${esc(nv.gen)}</em>`,`<span>${plu(sp.length,'species','species')}${rel?`, ${plu(rel,'care sheet','care sheets')}`:''}</span>`)+ul(sp.slice(0,nv.n).map(n=>spLi(n,nv.fam)),'g')+more(sp.length)}
+ if(nv.fam){const F=FM.get(nv.fam);return O.innerHTML=`<div class="bk"><button class="btn" data-home>All families</button></div>`+head(F.f,`<span>${FC[F.f]?cap(FC[F.f])+' family. ':''}${plu(F.gs.length,'genus','genera')}, ${plu(F.sp,'species','species')}</span>`)+ul(F.gs.slice(0,nv.n).map(o=>genLi(o)),'g')+more(F.gs.length)}
+ let a=[...FM.values()].filter(F=>fgr===''||F.k==fgr);a.sort(fsort=='big'?(x,y)=>y.sp-x.sp:(x,y)=>x.f<y.f?-1:1);
+ O.innerHTML=head('Browse by family',`<span><label>Group<select id="ngr"><option value="">All plants</option>${GR.map((g,i)=>`<option value="${i}" ${fgr===''+i?'selected':''}>${g}</option>`).join('')}</select></label> <label>Order<select id="nso"><option value="big">Largest first</option><option value="az" ${fsort=='az'?'selected':''}>A to Z</option></select></label></span>`)+ul(a.slice(0,nv.n).map(famLi),'g')+more(a.length)}
+function find(q){const[t,...z]=q.split(' '),u=z.join(' ');let h='';
+ const care=P.filter(p=>fold(p.name).includes(q)||fold(p.bot).replace('× ','').includes(q)),
+ fam=[...FM.values()].filter(F=>fold(F.f).startsWith(q)||q.length>2&&(FC[F.f]||'').toLowerCase().split(/[ ,]+/).some(w=>w.startsWith(q)||w+'s'==q)).sort((a,b)=>b.sp-a.sp),
+ gen=u?[]:DB.filter(o=>o.x.startsWith(t)).sort((a,b)=>(b.x==t)-(a.x==t)||b.c-a.c),sp=[];
+ const pick=(o,s)=>{const E=o.e.trim().split(' ');o.l.trim().split(' ').forEach((e,i)=>{if(e.replace('×','').startsWith(s))sp.push([disp(o.g,E[i]),o.f])})};
+ if(u){for(const o of DB)if(o.x.startsWith(t))pick(o,u)}
+ else if(t.length>2)for(const o of DB)if(o.l.includes(' '+t)||o.l.includes('×'+t))pick(o,t);
+ // older names
+ const c=t[0];let old=[],st='';
+ if(t.length>3&&/[a-z]/.test(c)&&(u||!gen.some(o=>o.x==t))){const D=OLD[c];if(!D||D=='wait'){st='Checking older names…';if(!D)older(c)}else if(D=='fail')st='Older names couldn’t load just now.';
+  else for(const[g,s]of D){if(!fold(g).replace('×','').startsWith(t))continue;for(const m of s.split('|')){const[e,v]=m.split('=');if(!u||fold(e).replace('×','').startsWith(u))old.push([disp(g,e),v.split('/').map(n=>n.replace(' ×',' × '))])}}}
+ if(care.length)h+=head('Care sheets')+ul(care.slice(0,12).map(p=>spLi(p.bot,p.fam)),'g');
+ if(fam.length)h+=head(`Families (${fmt(fam.length)})`)+ul(fam.slice(0,12).map(famLi),'g');
+ if(gen.length)h+=head(`Genera (${fmt(gen.length)})`)+ul(gen.slice(0,24).map(o=>genLi(o,1)),'g');
+ if(sp.length)h+=head(`Species (${fmt(sp.length)})`)+ul(sp.slice(0,nv.n).map(([n,f])=>spLi(n,f)),'g')+more(sp.length);
+ if(old.length)h+=head(`Older names (${fmt(old.length)})`,'<span>Now filed under a different name</span>')+ul(old.slice(0,60).map(([n,v])=>`<li><span><em>${esc(n)}</em><small>Now ${v.map(x=>`<em>${esc(x)}</em>`).join(' or ')}</small></span><button class="btn sb" data-nq="${esc(v[0])}">Look up</button></li>`),'g')+(old.length>60?'<p style="margin-top:12px">Add the second part of the name to narrow this list.</p>':'');
+ if(st)h+=`<p style="margin-top:18px">${st}</p>`;
+ return h||'<div class="none"><h2>No plant found by that name</h2><p>Check the spelling, or try just the first few letters. Common names only work for plants with care sheets and for well-known families.</p></div>'}
+const go=o=>{nv={q:'',fam:'',gen:'',n:100,...o};$('nq').value=nv.q;drawNames();scrollTo(0,0)};
+let nt;$('nq').addEventListener('input',e=>{clearTimeout(nt);nt=setTimeout(()=>{nv.q=e.target.value;nv.n=100;drawNames()},180)});
+$('nout').addEventListener('change',e=>{if(e.target.id=='ngr')fgr=e.target.value;else fsort=e.target.value;nv.n=100;const i=e.target.id;drawNames();$(i).focus()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fam],[data-home],[data-more],[data-sv],[data-nq],[data-retry],[data-rm]');if(!t)return;const d=t.dataset;
+ if(d.sv){if(d.sv in mine)delete mine[d.sv];else mine[d.sv]='';save();drawMine();const y=d.sv in mine;t.textContent=y?'Saved':'Save';t.setAttribute('aria-pressed',y)}
+ else if(d.rm){delete mine[d.rm];save();drawMine()}else if('more' in d){nv.n+=200;drawNames()}else if('retry' in d)load();else if('home' in d)go({});else if(d.nq)go({q:d.nq});else go({fam:d.fam,gen:d.gen||''})});
+const V={browse:'browse-v','all-names':'names-v','my-plants':'mine-v',plan:'plan-v'};
+function route(){const h=V[location.hash.slice(1)]?location.hash.slice(1):'browse';for(const k in V)$(V[k]).hidden=k!=h;$('zhead').hidden=h!='browse';document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(h=='all-names'){drawNames();load()}}
 addEventListener('hashchange',route);
-$('bars').innerHTML=[['Known vascular plant species',342953,'342,953'],['Species in one commercial plant-care database',10000,'10,000+'],['US plants with detailed USDA growing data',2500,'2,500+'],['Drafted in this prototype',P.length,P.length]].map(([t,n,s])=>`<div class="bar"><p><span>${t}</span><b>${s}</b></p><div style="width:${n/342953*100}%"></div></div>`).join('');
+$('bars').innerHTML=[['Accepted plant species, all searchable here',383492,'383,492'],['Species in one commercial plant-care database',10000,'10,000+'],['US plants with detailed USDA growing data',2500,'2,500+'],['Care sheets drafted here',P.length,P.length]].map(([t,n,s])=>`<div class="bar"><p><span>${t}</span><b>${s}</b></p><div style="width:${n/383492*100}%"></div></div>`).join('');
 $('cats').innerHTML=[['Zone','You asked for this','Grouped by the coldest zone a plant survives. House plants show their outdoor zones too.'],['Soil needs','You asked for this','Texture, drainage and pH, including bark mixes for plants that never grow in soil.'],['Light and water','In the prototype','With zone and soil, these decide whether a plant suits a site.'],['Plant type','In the prototype','House, bed, shrub, tree, vine, edible, annual, desert and wet ground.'],['Safety','In the prototype','Pets, children and livestock. Worth a filter of its own when you place plants for other people.'],['Good for','In the prototype','Jobs a client asks for: hedges, cut flowers, pollinators, shade, drought, deer resistance.'],['Season, region and family','In the prototype','Plan a year of bloom, choose natives, or spot shared pests and crop rotations.'],['Local status','Suggested next','Invasive or protected, by state. This needs state lists, so it belongs in the full build.'],['Maintenance load','Suggested next','Minutes per month and the seasonal tasks, for pricing ongoing care.'],['Problems and symptoms','Suggested next','Start from yellow leaves or webbing and work back to likely causes.'],['Heat, humidity and salt','Suggested next','Hardiness zones cover only winter cold. These explain most summer and coastal failures.'],['Availability','Suggested next','Which growers carry it, in what pot size, and what to substitute.']].map(([a,b,c])=>`<div><h3>${a}</h3><span class="tag">${b}</span><p>${c}</p></div>`).join('');
 draw();drawMine();route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

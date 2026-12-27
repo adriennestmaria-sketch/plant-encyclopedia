@@ -3,7 +3,11 @@
 A phone-friendly plant reference: browse by hardiness zone, soil, light, water, use, safety and more. Plain HTML, no build step.
 
 - `index.html` holds the whole app. Plants are the lines in `RAW`, one per line.
+- `data/names-2026-12.json` lists 383,492 accepted species, one genus per line: genus, family, plant group, species.
+- `data/older-*-2026-12.json` maps older names to accepted ones, split by first letter.
 - `sw.js` keeps a copy on the phone so the app opens offline.
 - Saved plants and notes stay in the browser of the device they were typed on.
 
 Entries are drafts that no expert has reviewed. Verify toxicity and local invasive status before relying on them.
+
+Names come from the [World Flora Online Plant List](https://wfoplantlist.org), December 2026, CC0.
