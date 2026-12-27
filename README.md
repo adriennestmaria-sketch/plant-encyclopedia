@@ -1,6 +1,6 @@
 # Plant encyclopedia
 
-A phone-friendly reference for North American plants: browse by hardiness zone, soil, light, water, use, safety and more. Plain HTML, no build step.
+A phone-friendly reference for North American plants and house plants: browse by hardiness zone, soil, light, water, use, safety and more. Plain HTML, no build step.
 
 - `index.html` holds the whole app. Plants are the lines in `RAW`, one per line.
 - `data/names-2026-12.json` lists 383,492 accepted species, one genus per line: genus, family, plant group, species.
