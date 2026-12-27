@@ -5,6 +5,7 @@ A phone-friendly plant reference: browse by hardiness zone, soil, light, water, 
 - `index.html` holds the whole app. Plants are the lines in `RAW`, one per line.
 - `data/names-2026-12.json` lists 383,492 accepted species, one genus per line: genus, family, plant group, species.
 - `data/older-*-2026-12.json` maps older names to accepted ones, split by first letter.
+- `data/usda-2026-12.json` lists plants with a USDA fact sheet or guide: accepted name, USDA symbol, common name, name USDA uses, family, invasive flag.
 - `sw.js` keeps a copy on the phone so the app opens offline.
 - Saved plants and notes stay in the browser of the device they were typed on.
 
