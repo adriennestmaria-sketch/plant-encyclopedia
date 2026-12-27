@@ -1,6 +1,6 @@
 # Plant encyclopedia
 
-A phone-friendly plant reference: browse by hardiness zone, soil, light, water, use, safety and more. Plain HTML, no build step.
+A phone-friendly reference for North American plants: browse by hardiness zone, soil, light, water, use, safety and more. Plain HTML, no build step.
 
 - `index.html` holds the whole app. Plants are the lines in `RAW`, one per line.
 - `data/names-2026-12.json` lists 383,492 accepted species, one genus per line: genus, family, plant group, species.
@@ -12,3 +12,5 @@ A phone-friendly plant reference: browse by hardiness zone, soil, light, water, 
 Entries are drafts that no expert has reviewed. Verify toxicity and local invasive status before relying on them.
 
 Names come from the [World Flora Online Plant List](https://wfoplantlist.org), December 2026, CC0.
+
+`archive/world-care-sheets.txt` keeps the care sheets for plants from other regions, in the same format as `RAW`, in case they are wanted again.
